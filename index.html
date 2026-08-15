@@ -132,6 +132,7 @@ main{padding:14px 16px 26px}
 .sheet-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.48);z-index:50;opacity:0;pointer-events:none;transition:.2s}.sheet-backdrop.show{opacity:1;pointer-events:auto}
 .sheet{position:fixed;z-index:51;left:50%;bottom:0;transform:translate(-50%,105%);width:min(920px,100%);height:min(89vh,800px);background:var(--surface);border-radius:28px 28px 0 0;transition:.28s ease;display:flex;flex-direction:column;box-shadow:0 -20px 45px rgba(0,0,0,.18)}.sheet.show{transform:translate(-50%,0)}
 .sheet-handle{width:50px;height:5px;background:var(--line);border-radius:9px;margin:9px auto}.sheet-head{display:flex;gap:10px;align-items:flex-start;padding:5px 16px 12px;border-bottom:1px solid var(--line)}.sheet-head .title{flex:1}.sheet-head h3{margin:0;font-size:19px;line-height:1.5}.sheet-head small{color:var(--muted)}
+.font-step{min-width:38px;height:38px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);border-radius:12px;font-weight:800;display:grid;place-items:center;padding:0 7px}.font-size-controls{display:flex;align-items:center;gap:8px;min-width:190px;justify-content:flex-end}.font-size-controls .font-value{min-width:48px;text-align:center;font-weight:800;color:var(--primary)}.font-size-controls input[type=range]{width:110px;accent-color:var(--primary)}
 .reader{padding:18px 18px 130px;overflow:auto;overscroll-behavior:contain;flex:1}.reader-text{font-family:var(--font-arabic);font-size:var(--fontSize);line-height:2.15;white-space:pre-line;text-align:justify}.reader-line{padding:13px 0;border-bottom:1px dashed var(--line)}.reader-line:last-child{border-bottom:0}
 .reader-tools{position:absolute;bottom:0;left:0;right:0;padding:10px 14px max(10px,env(safe-area-inset-bottom));background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(14px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.reader-tools button{border:1px solid var(--line);background:var(--surface-2);color:var(--text);border-radius:13px;padding:9px 4px;display:grid;place-items:center;gap:3px;font-size:10px}.reader-tools button.done{background:var(--primary);color:#fff;border-color:var(--primary)}
 .counter-box{margin:18px 0 4px;background:var(--surface-2);border-radius:20px;padding:14px;display:flex;align-items:center;justify-content:space-between;gap:12px}.counter-num{font-size:32px;font-weight:800;color:var(--primary)}.counter-controls{display:flex;gap:7px}.counter-controls button{width:44px;height:44px;border-radius:13px;border:1px solid var(--line);background:var(--surface);color:var(--text)}
@@ -178,6 +179,7 @@ main{padding:14px 16px 26px}
 .install-banner .install-copy{min-width:0;flex:1}.install-banner .install-copy strong{display:block;font-size:14px;margin-bottom:3px}.install-banner .install-copy span{display:block;font-size:12px;line-height:1.45;color:var(--muted,#6b7280)}
 .install-banner .install-actions{display:flex;align-items:center;gap:6px}.install-btn{border:0;border-radius:12px;background:var(--primary,#0f6b55);color:#fff;font:inherit;font-weight:700;font-size:13px;padding:10px 14px;cursor:pointer;white-space:nowrap}.install-close{width:34px;height:34px;border:0;border-radius:50%;background:transparent;color:var(--muted,#6b7280);font-size:22px;line-height:1;cursor:pointer;display:grid;place-items:center}
 @media(max-width:470px){.install-banner{gap:9px;padding:10px}.install-banner .install-icon{width:44px;height:44px;flex-basis:44px}.install-banner .install-copy strong{font-size:13px}.install-banner .install-copy span{font-size:11px}.install-btn{padding:9px 11px;font-size:12px}}
+@media(max-width:520px){.font-row{align-items:stretch;flex-direction:column}.font-size-controls{width:100%;min-width:0;justify-content:space-between}.font-size-controls input[type=range]{flex:1;min-width:90px}.sheet-head .font-step{min-width:34px;height:34px;font-size:12px;padding:0 5px}}
 @media(display-mode:standalone){.install-banner{display:none!important}}
 
 </style>
@@ -326,6 +328,8 @@ main{padding:14px 16px 26px}
   <div class="sheet-handle"></div>
   <div class="sheet-head">
     <div class="title"><h3 id="readerTitle"></h3><small id="readerCategory"></small></div>
+    <button class="font-step" id="readerFontMinus" type="button" aria-label="تصغير الخط">A−</button>
+    <button class="font-step" id="readerFontPlus" type="button" aria-label="تكبير الخط">A+</button>
     <button class="icon-btn" id="readerClose" aria-label="إغلاق"><svg class="icon"><use href="#i-close"/></svg></button>
   </div>
   <div class="reader" id="readerScroll">
@@ -347,7 +351,7 @@ main{padding:14px 16px 26px}
   <div class="modal-card">
     <h3>إعدادات القراءة</h3>
     <div class="row"><div class="meta"><b>الوضع الداكن</b><small>تغيير مظهر التطبيق.</small></div><button class="switch" id="darkSwitch" aria-label="الوضع الداكن"></button></div>
-    <div class="row"><div class="meta"><b>حجم خط الأذكار</b><small id="fontSizeLabel">19px</small></div><div class="range-wrap"><input id="fontRange" type="range" min="16" max="30" step="1"></div></div>
+    <div class="row font-row"><div class="meta"><b>حجم خط الأذكار</b><small>يمكن التكبير حتى 42px، ويتم حفظ اختيارك تلقائيًا.</small></div><div class="font-size-controls"><button class="font-step" id="fontMinus" type="button" aria-label="تصغير الخط">A−</button><input id="fontRange" type="range" min="16" max="42" step="1" aria-label="حجم خط الأذكار"><span class="font-value" id="fontSizeLabel">19px</span><button class="font-step" id="fontPlus" type="button" aria-label="تكبير الخط">A+</button></div></div>
     <div class="row"><div class="meta"><b>هدف يومي</b><small>عدد الأذكار التي ترغب في إتمامها يوميًا.</small></div><select id="dailyGoal"><option>3</option><option>5</option><option selected>7</option><option>10</option><option>15</option><option>20</option></select></div>
     <div class="row"><div class="meta"><b>اهتزاز عداد السبحة</b><small>يعمل إذا كان الجهاز والمتصفح يدعمان الاهتزاز.</small></div><button class="switch" id="vibrateSwitch"></button></div>
     <div class="modal-actions"><button class="btn primary" id="settingsClose">تم</button></div>
@@ -382,6 +386,7 @@ function applyTheme(){
   $('#darkSwitch').classList.toggle('on',dark);
 }
 function applyFont(){document.documentElement.style.setProperty('--fontSize',state.fontSize+'px');$('#fontRange').value=state.fontSize;$('#fontSizeLabel').textContent=state.fontSize+'px'}
+function setFontSize(value){const n=Math.max(16,Math.min(42,Number(value)||19));state.fontSize=n;saveState();applyFont()}
 function dateLabel(){
   try{$('#todayLabel').textContent=new Intl.DateTimeFormat('ar',{weekday:'long',day:'numeric',month:'long'}).format(new Date())}catch(e){$('#todayLabel').textContent=''}
   const h=new Date().getHours();$('#greeting').textContent=h<12?'صباحك ذكر وطمأنينة':h<18?'ذكر الله حياة القلوب':'مساؤك ذكر وطمأنينة';
@@ -728,7 +733,7 @@ $('#countPlus').onclick=()=>readerCount(1);$('#countMinus').onclick=()=>readerCo
 $('#themeBtn').onclick=()=>{const dark=document.documentElement.dataset.theme==='dark';state.theme=dark?'light':'dark';saveState();applyTheme()};
 $('#settingsBtn').onclick=toggleSettings;$('#settingsClose').onclick=toggleSettings;$('#settingsModal').addEventListener('click',e=>{if(e.target.id==='settingsModal')toggleSettings()});
 $('#darkSwitch').onclick=()=>{state.theme=document.documentElement.dataset.theme==='dark'?'light':'dark';saveState();applyTheme()};
-$('#fontRange').oninput=e=>{state.fontSize=Number(e.target.value);saveState();applyFont()};
+$('#fontRange').oninput=e=>setFontSize(e.target.value);$('#fontMinus').onclick=()=>setFontSize(state.fontSize-1);$('#fontPlus').onclick=()=>setFontSize(state.fontSize+1);$('#readerFontMinus').onclick=()=>setFontSize(state.fontSize-1);$('#readerFontPlus').onclick=()=>setFontSize(state.fontSize+1);
 $('#dailyGoal').onchange=e=>{state.dailyGoal=Number(e.target.value);saveState();updateProgress()};
 $('#vibrateSwitch').onclick=()=>{state.vibrate=!state.vibrate;saveState();$('#vibrateSwitch').classList.toggle('on',state.vibrate)};
 $('#librarySearch').oninput=e=>{searchText=e.target.value;renderLibrary()};$('#librarySearchClear').onclick=()=>{$('#librarySearch').value='';searchText='';renderLibrary()};
